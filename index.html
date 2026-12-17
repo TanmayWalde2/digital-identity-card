@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanmay Walde | Identity Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:16px;background:#000;color:#eee;font-family:Sora,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.scene{position:relative;width:min(88vw,340px);perspective:1200px}
+.card{display:grid;transform-style:preserve-3d;transition:transform .8s;cursor:pointer}
+.card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;min-height:540px;padding:24px;border-radius:24px;background:#121014;border:1px solid #1f3f7a;box-shadow:0 0 50px #1f6fff40;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;overflow:hidden}
+.face::before{content:"";width:64px;height:10px;border-radius:9px;background:#000;border:1px solid #1f3f7a;flex:none}
+.back{transform:rotateY(180deg)}
+.photo{width:150px;height:170px;border-radius:80px 80px 16px 16px;background:linear-gradient(#1f6fe0,#081a45);display:grid;place-items:center;font-size:44px;font-weight:700;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+h1{font-size:28px}
+p,dt{color:#a39ca6;font-size:14px}
+h2{font-size:22px}
+dl dt{color:#5aa9ff;font-weight:700;margin-bottom:4px}
+dl dd{color:#d5d5de;font-size:13px;line-height:1.5}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+a{color:#eee;font-size:14px;text-decoration:none;border:1px solid #1f3f7a;border-radius:12px;padding:10px}
+a:hover,a:focus-visible{background:#1f6fe0}
+dl{width:100%;text-align:left}
+dd{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1a2a4a}
+button{margin-top:auto;background:none;border:0;color:#5aa9ff;font:inherit;font-size:13px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main class="scene">
+  <div class="card" id="card">
+    <section class="face">
+      <div class="photo">TW</div><!-- or <img src="photo.jpg" alt="Tanmay Walde"> inside this div -->
+      <div>
+        <h1>Tanmay Walde</h1>
+        <p>IT engineering student and Java developer</p>
+      </div>
+      <nav>
+        <a href="https://github.com/TanmayWalde2" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://leetcode.com/u/tanmay_walde/" target="_blank" rel="noopener">LeetCode</a>
+        <a href="https://www.linkedin.com/in/tanmay-walde-901a98380/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.instagram.com/tanmay.wd/" target="_blank" rel="noopener">Instagram</a>
+      </nav>
+      <button>Flip card</button>
+    </section>
+    <section class="face back" inert>
+      <h2>Projects</h2>
+      <nav style="grid-template-columns:1fr">
+        <a href="https://github.com/himanshuwalde/Music-Instrument-Detection" target="_blank" rel="noopener">Music Instrument Detection</a>
+        <a href="https://github.com/TanmayWalde2/Employee-Recruitment-System" target="_blank" rel="noopener">Employee Recruitment System</a>
+        <a href="https://github.com/TanmayWalde2/TanAI" target="_blank" rel="noopener">Browser Agent</a>
+      </nav>
+      <a href="mailto:twalde586@gmail.com">Email me</a>
+      <button>Flip back</button>
+    </section>
+  </div>
+</main>
+<script>
+const card = document.getElementById('card');
+const faces = card.querySelectorAll('.face');
+card.addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const flipped = card.classList.toggle('flipped');
+  faces[0].inert = flipped;
+  faces[1].inert = !flipped;
+  flipSound(flipped);
+});
+
+// Flip sound, generated in the browser: three quick chime notes (rising on flip, falling on return)
+let audio;
+function flipSound(forward) {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  const notes = forward ? [392, 587, 880] : [880, 587, 392];
+  notes.forEach((freq, i) => {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    const start = audio.currentTime + i * 0.07;
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.18, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(start);
+    osc.stop(start + 0.35);
+  });
+}
+
+// Live background: big soft blue shades drifting slowly
+const canvas = document.getElementById('bg'), ctx = canvas.getContext('2d');
+function draw(t) {
+  const w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 6; i++) {
+    const x = w * (0.5 + 0.45 * Math.sin(t * 0.00023 * (1 + i * 0.3) + i * 2));
+    const y = h * (0.5 + 0.45 * Math.cos(t * 0.00031 * (1 + i * 0.2) + i * 4));
+    const r = Math.max(w, h) * (0.22 + 0.08 * Math.sin(t * 0.0007 + i));
+    const shade = ctx.createRadialGradient(x, y, 0, x, y, r);
+    shade.addColorStop(0, i % 2 ? 'rgba(30,110,235,0.55)' : 'rgba(10,35,140,0.65)');
+    shade.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, w, h);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
